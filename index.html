@@ -1,0 +1,796 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BPI | R&D Flavor Database</title>
+
+<style>
+:root {
+  --navy: #153653;
+  --blue: #24618a;
+  --ink: #172b3a;
+  --muted: #647789;
+  --line: #dce5ec;
+  --bg: #f3f6f9;
+  --white: #fff;
+  --green: #18794e;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+}
+
+header {
+  background: linear-gradient(115deg,#12324d,#205c82);
+  color: white;
+  padding: 24px 4%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+
+.logo {
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: #ffffff20;
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+}
+
+h1 { font-size: 22px; margin: 0; }
+.subtitle { color: #d4e4ef; font-size: 13px; }
+
+main {
+  max-width: 1200px;
+  margin: 25px auto;
+  padding: 0 18px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 18px #18354a08;
+}
+
+h2 { font-size: 17px; margin: 0 0 5px; }
+
+.hint {
+  color: var(--muted);
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.files {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.filebox {
+  border: 1px dashed #aebfcd;
+  border-radius: 12px;
+  padding: 15px;
+  background: #fbfdff;
+}
+
+.filebox strong { display: block; }
+
+input[type=file] {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.filemeta {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+
+.searchrow {
+  display: flex;
+  gap: 10px;
+}
+
+.searchrow input {
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #b9c9d5;
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--blue);
+  color: white;
+  padding: 12px 17px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #eaf0f5;
+  color: #26445b;
+}
+
+button:disabled {
+  opacity: .45;
+  cursor: not-allowed;
+}
+
+.stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 13px;
+}
+
+.stat {
+  background: #f1f6fa;
+  border: 1px solid #e0e9ef;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-size: 13px;
+}
+
+.stat b { font-size: 16px; }
+
+.status {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.good { color: var(--green); }
+
+.results {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.cardtop {
+  padding: 15px 17px;
+  background: #f9fbfd;
+  border-bottom: 1px solid var(--line);
+}
+
+.cardtop h3 { margin: 0 0 5px; }
+
+.tags {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 11px;
+  background: #eaf1f6;
+  color: #34546b;
+  border-radius: 20px;
+  padding: 4px 8px;
+}
+
+.tag.source {
+  background: #e8f4ed;
+  color: #216442;
+}
+
+.gridinfo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+  gap: 12px;
+  padding: 15px 17px;
+}
+
+.field label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.field div {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  padding: 0 17px 16px;
+}
+
+details summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 650;
+  font-size: 13px;
+  padding: 7px 0;
+}
+
+.tablewrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 12px;
+  min-width: 600px;
+}
+
+th, td {
+  text-align: left;
+  padding: 9px;
+  border-bottom: 1px solid #e8eef2;
+  vertical-align: top;
+}
+
+th {
+  background: #f3f7fa;
+  color: #40576a;
+}
+
+.empty {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  border: 1px dashed #c7d3dc;
+  border-radius: 12px;
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  padding: 20px;
+}
+
+@media(max-width:650px) {
+  .files { grid-template-columns: 1fr; }
+  .searchrow { flex-direction: column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">⚗</div>
+    <div>
+      <h1>BPI | R&D FLAVOR DATABASE</h1>
+      <div class="subtitle">
+        Research & Development Portal
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="panel">
+  <h2>1. Connect Excel Files</h2>
+  <p class="hint">
+    Select your two exported Excel workbooks.
+    The files are processed locally in your browser.
+  </p>
+
+  <div class="files">
+
+    <div class="filebox">
+      <strong>Database 1 — Flavoring Records</strong>
+      <span class="hint">Approximately 26K records</span>
+      <input id="file1" type="file"
+        accept=".xlsx,.xls,.xlsm,.csv">
+      <div id="meta1" class="filemeta">
+        No file selected
+      </div>
+    </div>
+
+    <div class="filebox">
+      <strong>Database 2 — R&D Records</strong>
+      <span class="hint">Approximately 5K records</span>
+      <input id="file2" type="file"
+        accept=".xlsx,.xls,.xlsm,.csv">
+      <div id="meta2" class="filemeta">
+        No file selected
+      </div>
+    </div>
+
+  </div>
+
+  <div id="loadstatus" class="status">
+    Select both Excel files to begin.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <b id="count1">0</b> File 1 rows
+    </div>
+    <div class="stat">
+      <b id="count2">0</b> File 2 rows
+    </div>
+    <div class="stat">
+      <b id="countall">0</b> Total rows
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>2. Search by Blend Name</h2>
+  <p class="hint">
+    Search both Excel files simultaneously.
+    Partial blend names are supported.
+  </p>
+
+  <div class="searchrow">
+    <input id="q" type="search"
+      placeholder="Enter blend name..."
+      disabled>
+
+    <button id="search" disabled>
+      Search
+    </button>
+
+    <button id="clear" class="secondary">
+      Clear
+    </button>
+  </div>
+
+  <div id="searchstatus" class="status">
+    Load both files to begin.
+  </div>
+</section>
+
+<section class="panel">
+  <h2>3. R&D Search Results</h2>
+
+  <div id="matchcount" class="tag">
+    No search yet
+  </div>
+
+  <div id="results" class="results">
+    <div class="empty">
+      Your results will appear here.
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  BPI R&D Flavor Database | Local Browser Application
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<script>
+
+let data1 = [];
+let data2 = [];
+let fileNames = ["",""];
+
+const $ = id => document.getElementById(id);
+
+function norm(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g,"")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g," ")
+    .trim()
+    .replace(/\s+/g," ");
+}
+
+function getValue(row, keys) {
+  for (const key of keys) {
+    const actual = Object.keys(row)
+      .find(k => norm(k) === norm(key));
+
+    if (actual &&
+        row[actual] !== "" &&
+        row[actual] !== null &&
+        row[actual] !== undefined) {
+      return String(row[actual]).trim();
+    }
+  }
+  return "";
+}
+
+function getBlend(row) {
+  return getValue(row, [
+    "Name of the Blend",
+    "Blend Name",
+    "Blend",
+    "Name",
+    "Product Name",
+    "Project Name"
+  ]);
+}
+
+function getCustomer(row) {
+  return getValue(row, [
+    "Customer",
+    "Customer Name",
+    "Client"
+  ]);
+}
+
+async function readExcel(file) {
+
+  const ext = file.name.split(".").pop().toLowerCase();
+
+  if (ext === "csv") {
+    return readCSV(await file.text());
+  }
+
+  if (!window.XLSX) {
+    throw new Error(
+      "Excel library not loaded. Check your internet connection."
+    );
+  }
+
+  const buffer = await file.arrayBuffer();
+
+  const workbook = XLSX.read(buffer, {
+    type: "array",
+    cellDates: true
+  });
+
+  let rows = [];
+
+  workbook.SheetNames.forEach(sheet => {
+    const sheetRows = XLSX.utils.sheet_to_json(
+      workbook.Sheets[sheet],
+      { defval: "", raw: false }
+    );
+
+    rows.push(...sheetRows);
+  });
+
+  return rows;
+}
+
+function readCSV(text) {
+
+  const lines = [];
+  let row = [];
+  let cell = "";
+  let quoted = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+
+    if (c === '"' && quoted && text[i+1] === '"') {
+      cell += '"';
+      i++;
+    }
+    else if (c === '"') {
+      quoted = !quoted;
+    }
+    else if (c === "," && !quoted) {
+      row.push(cell);
+      cell = "";
+    }
+    else if ((c === "\n" || c === "\r") && !quoted) {
+      if (c === "\r" && text[i+1] === "\n") i++;
+      row.push(cell);
+      if (row.some(x => x !== "")) lines.push(row);
+      row = [];
+      cell = "";
+    }
+    else {
+      cell += c;
+    }
+  }
+
+  row.push(cell);
+  if (row.some(x => x !== "")) lines.push(row);
+
+  if (!lines.length) return [];
+
+  const headers = lines.shift().map(x => x.trim());
+
+  return lines.map(r => {
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = r[i] ?? "");
+    return obj;
+  });
+}
+
+async function loadFile(number) {
+
+  const file = $("file" + number).files[0];
+  if (!file) return;
+
+  $("loadstatus").textContent =
+    "Reading " + file.name + "...";
+
+  try {
+
+    const rows = await readExcel(file);
+
+    if (number === 1) data1 = rows;
+    else data2 = rows;
+
+    fileNames[number-1] = file.name;
+
+    $("meta" + number).textContent =
+      file.name + " · " + rows.length.toLocaleString() + " rows";
+
+    $("count" + number).textContent =
+      rows.length.toLocaleString();
+
+    $("countall").textContent =
+      (data1.length + data2.length).toLocaleString();
+
+    if (data1.length && data2.length) {
+
+      $("q").disabled = false;
+      $("search").disabled = false;
+
+      $("loadstatus").className = "status good";
+      $("loadstatus").textContent =
+        "Both Excel workbooks successfully loaded.";
+
+    } else {
+
+      $("loadstatus").textContent =
+        "One file loaded. Please select the second file.";
+    }
+
+  } catch (error) {
+
+    $("loadstatus").textContent = error.message;
+  }
+}
+
+$("file1").addEventListener("change", () => loadFile(1));
+$("file2").addEventListener("change", () => loadFile(2));
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  }[c]));
+}
+
+function createTable(rows) {
+
+  if (!rows.length) return "";
+
+  const keys = [
+    ...new Set(rows.flatMap(row => Object.keys(row)))
+  ];
+
+  return `
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            ${keys.map(k => `<th>${escapeHTML(k)}</th>`).join("")}
+          </tr>
+        </thead>
+        <tbody>
+          ${rows.map(row => `
+            <tr>
+              <td>${escapeHTML(row._source)}</td>
+              ${keys.map(k => `<td>${escapeHTML(row[k])}</td>`).join("")}
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+function searchRecords() {
+
+  const query = $("q").value.trim();
+
+  if (!query) {
+    $("searchstatus").textContent =
+      "Enter a blend name first.";
+    return;
+  }
+
+  const searchTerm = norm(query);
+
+  const all = [
+    ...data1.map(r => ({
+      ...r,
+      _source: fileNames[0]
+    })),
+
+    ...data2.map(r => ({
+      ...r,
+      _source: fileNames[1]
+    }))
+  ];
+
+  const matches = all.filter(row =>
+    norm(getBlend(row)).includes(searchTerm)
+  );
+
+  const groups = new Map();
+
+  matches.forEach(row => {
+
+    const name = getBlend(row) || "(No blend name)";
+    const key = norm(name) || "__missing__";
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        name,
+        rows: []
+      });
+    }
+
+    groups.get(key).rows.push(row);
+  });
+
+  const sorted = [...groups.values()]
+    .sort((a,b) => a.name.localeCompare(b.name));
+
+  $("matchcount").textContent =
+    matches.length.toLocaleString() +
+    " matching records · " +
+    groups.size.toLocaleString() +
+    " blend groups";
+
+  $("searchstatus").textContent =
+    matches.length
+      ? "Found " + matches.length + " records across both files."
+      : "No matching blend found. Try fewer words.";
+
+  if (!matches.length) {
+
+    $("results").innerHTML = `
+      <div class="empty">
+        No matching records found.
+      </div>
+    `;
+
+    return;
+  }
+
+  $("results").innerHTML = sorted.map(group => {
+
+    const rows = group.rows;
+
+    const customers = [
+      ...new Set(rows.map(getCustomer).filter(Boolean))
+    ];
+
+    const flavors = [
+      ...new Set(rows.map(r =>
+        getValue(r, ["Flavor","Flavor Name","Flavour"])
+      ).filter(Boolean))
+    ];
+
+    const versions = [
+      ...new Set(rows.map(r =>
+        getValue(r, ["Version","Formula Version"])
+      ).filter(Boolean))
+    ];
+
+    const lots = [
+      ...new Set(rows.map(r =>
+        getValue(r, ["Lot #","Lot Number","Lot No","Lot"])
+      ).filter(Boolean))
+    ];
+
+    const sources = [
+      ...new Set(rows.map(r => r._source))
+    ];
+
+    const summary = [
+      ["Customer", customers.join(" · ") || "Not recorded"],
+      ["Flavors", flavors.join(" · ") || "Not recorded"],
+      ["Versions", versions.join(" · ") || "Not recorded"],
+      ["Lot numbers", lots.join(" · ") || "Not recorded"],
+      ["Records", rows.length],
+      ["Sources", sources.join(" · ")]
+    ];
+
+    return `
+      <article class="card">
+
+        <div class="cardtop">
+          <h3>${escapeHTML(group.name)}</h3>
+
+          <div class="tags">
+            ${sources.map(s => `
+              <span class="tag source">
+                ${escapeHTML(s)}
+              </span>
+            `).join("")}
+
+            <span class="tag">
+              ${rows.length} records
+            </span>
+          </div>
+        </div>
+
+        <div class="gridinfo">
+
+          ${summary.map(([label,value]) => `
+            <div class="field">
+              <label>${escapeHTML(label)}</label>
+              <div>${escapeHTML(value)}</div>
+            </div>
+          `).join("")}
+
+        </div>
+
+        <div class="details">
+          <details>
+            <summary>
+              View all original records and columns
+            </summary>
+
+            ${createTable(rows)}
+          </details>
+        </div>
+
+      </article>
+    `;
+
+  }).join("");
+}
+
+$("search").addEventListener("click", searchRecords);
+
+$("q").addEventListener("keydown", e => {
+  if (e.key === "Enter") searchRecords();
+});
+
+$("clear").addEventListener("click", () => {
+
+  $("q").value = "";
+
+  $("results").innerHTML = `
+    <div class="empty">
+      Your results will appear here.
+    </div>
+  `;
+
+  $("matchcount").textContent = "No search yet";
+  $("searchstatus").textContent = "Search cleared.";
+});
+
+</script>
+
+</body>
+</html>
